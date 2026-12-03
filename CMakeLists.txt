@@ -175,8 +175,8 @@ if (NOT WAYLAND_CXX_SCANNER_TOOL_ONLY)
 
     set(_wlcxx_cmake_dir "${CMAKE_INSTALL_LIBDIR}/cmake/wayland-cxx-scanner")
 
-    # Framework headers — MIRROR meson.build install_headers EXACTLY (lines
-    # 45-84). Do NOT glob include/wl: it carries headers Meson does not install
+    # Framework headers — MIRROR meson.build install_headers EXACTLY (the
+    # install_headers block). Do NOT glob include/wl: it carries headers Meson does not install
     # (e.g. agl_shell.hpp). Keep in lock-step with Meson (§8).
     install(FILES
         include/wl/client_helpers.hpp
