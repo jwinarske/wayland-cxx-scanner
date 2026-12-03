@@ -41,65 +41,70 @@ pugixml_dep        = dependency('pugixml',
 )
 
 # ── Framework headers — install to ${includedir}/wl/ ─────────────────────────
+#
+# With -Dinstall_headers=false none of this section installs: not the headers, and
+# not wayland-cxx.pc, which describes them. (CMake: WAYLAND_CXX_SCANNER_TOOL_ONLY.)
 
-install_headers(
-    'include/wl/client_helpers.hpp',
-    'include/wl/csd_common.hpp',
-    'include/wl/csd_fallback.hpp',
-    'include/wl/csd_plugin.hpp',
-    'include/wl/data_device.hpp',
-    'include/wl/display.hpp',
-    'include/wl/ext_data_control.hpp',
-    'include/wl/fd_handle.hpp',
-    'include/wl/linux_dmabuf.hpp',
-    'include/wl/raii.hpp',
-    'include/wl/event_map.hpp',
-    'include/wl/span.hpp',
-    'include/wl/proxy.hpp',
-    'include/wl/proxy_impl.hpp',
-    'include/wl/wl_ptr.hpp',
-    'include/wl/resource_impl.hpp',
-    'include/wl/registry.hpp',
-    'include/wl/scale_policy.hpp',
-    'include/wl/scale_policy_vectors.hpp',
-    'include/wl/wayland.hpp',
-    'include/wl/xdg_shell.hpp',
-    'include/wl/xdg_decoration.hpp',
-    'include/wl/keyboard.hpp',
-    'include/wl/pointer.hpp',
-    'include/wl/cursor.hpp',
-    'include/wl/present_feedback.hpp',
-    'include/wl/presentation.hpp',
-    'include/wl/seat.hpp',
-    'include/wl/touch.hpp',
-    subdir: 'wl',
-)
+if get_option('install_headers')
+    install_headers(
+        'include/wl/client_helpers.hpp',
+        'include/wl/csd_common.hpp',
+        'include/wl/csd_fallback.hpp',
+        'include/wl/csd_plugin.hpp',
+        'include/wl/data_device.hpp',
+        'include/wl/display.hpp',
+        'include/wl/ext_data_control.hpp',
+        'include/wl/fd_handle.hpp',
+        'include/wl/linux_dmabuf.hpp',
+        'include/wl/raii.hpp',
+        'include/wl/event_map.hpp',
+        'include/wl/span.hpp',
+        'include/wl/proxy.hpp',
+        'include/wl/proxy_impl.hpp',
+        'include/wl/wl_ptr.hpp',
+        'include/wl/resource_impl.hpp',
+        'include/wl/registry.hpp',
+        'include/wl/scale_policy.hpp',
+        'include/wl/scale_policy_vectors.hpp',
+        'include/wl/wayland.hpp',
+        'include/wl/xdg_shell.hpp',
+        'include/wl/xdg_decoration.hpp',
+        'include/wl/keyboard.hpp',
+        'include/wl/pointer.hpp',
+        'include/wl/cursor.hpp',
+        'include/wl/present_feedback.hpp',
+        'include/wl/presentation.hpp',
+        'include/wl/seat.hpp',
+        'include/wl/touch.hpp',
+        subdir: 'wl',
+    )
 
-# IME role facade interfaces + backend dispatch header.
-install_headers(
-    'include/wl/ime/text_input_receiver.hpp',
-    'include/wl/ime/input_method.hpp',
-    'include/wl/ime/virtual_keyboard.hpp',
-    'include/wl/ime/backend.hpp',
-    subdir: 'wl/ime',
-)
+    # IME role facade interfaces + backend dispatch header.
+    install_headers(
+        'include/wl/ime/text_input_receiver.hpp',
+        'include/wl/ime/input_method.hpp',
+        'include/wl/ime/virtual_keyboard.hpp',
+        'include/wl/ime/backend.hpp',
+        subdir: 'wl/ime',
+    )
 
-# IME backend implementations (header-only wrappers over generated proxies).
-install_headers(
-    'include/wl/ime/backends/text_input_v1.hpp',
-    'include/wl/ime/backends/text_input_v3.hpp',
-    subdir: 'wl/ime/backends',
-)
+    # IME backend implementations (header-only wrappers over generated proxies).
+    install_headers(
+        'include/wl/ime/backends/text_input_v1.hpp',
+        'include/wl/ime/backends/text_input_v3.hpp',
+        subdir: 'wl/ime/backends',
+    )
 
-# ── pkg-config for downstream consumers of the framework headers ──────────────
+    # ── pkg-config for downstream consumers of the framework headers ──────────
 
-pkg = import('pkgconfig')
-pkg.generate(
-    name: 'wayland-cxx',
-    description: 'WTL-patterned C++17 Wayland framework headers',
-    version: meson.project_version(),
-    requires: [],      # header-only; consumers link wayland-client/server themselves
-)
+    pkg = import('pkgconfig')
+    pkg.generate(
+        name: 'wayland-cxx',
+        description: 'WTL-patterned C++17 Wayland framework headers',
+        version: meson.project_version(),
+        requires: [],      # header-only; consumers link wayland-client/server themselves
+    )
+endif
 
 # ── Scanner tool and library ──────────────────────────────────────────────────
 

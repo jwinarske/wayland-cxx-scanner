@@ -4,6 +4,11 @@ option('examples', type: 'boolean', value: false, description: 'Build example ap
 option('docs',     type: 'boolean', value: false, description: 'Generate Doxygen HTML documentation')
 # Parity with CMake's WAYLAND_CXX_SCANNER_INSTALL_TOOL — gate installing the exe.
 option('install_tool', type: 'boolean', value: true, description: 'Install the scanner executable')
+# The other half of what `meson install` puts down: the wl/ framework headers and
+# wayland-cxx.pc. Off is CMake's WAYLAND_CXX_SCANNER_TOOL_ONLY. A project that builds
+# this one as a subproject and ships neither sets both to false, and its own install
+# then installs nothing of ours.
+option('install_headers', type: 'boolean', value: true, description: 'Install the wl/ framework headers and wayland-cxx.pc')
 option('ime_backend', type: 'combo',
     choices: ['none', 'text-input-v1', 'text-input-v3',
               'input-method-v1', 'input-method-v2', 'virtual-keyboard-v1'],
