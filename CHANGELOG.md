@@ -5,6 +5,15 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `wl::RoundtripWithTimeout()` waits no longer than its timeout in total. Each
+  poll had the full timeout to itself, so unrelated events, a full socket or an
+  interrupted poll could renew the wait without end. A timeout of zero or less
+  now fails at once; a negative one used to wait forever.
+
 ## [1.0.1] - 2026-10-01
 
 Patch release. Two fixes, no API or behavior change.
