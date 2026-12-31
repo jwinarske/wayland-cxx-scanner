@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
+One new Meson option and one fix. The API is unchanged.
+
+### Added
+
+- Meson option `install_headers` (default true). Set to false, the `wl/`
+  framework headers and `wayland-cxx.pc` are not installed; with
+  `install_tool=false` as well, a project that builds this one as a subproject
+  installs nothing of it. It is the Meson side of CMake's
+  `WAYLAND_CXX_SCANNER_TOOL_ONLY`.
+
+### Changed
+
+- The Skia build script pins Skia by commit, not by milestone branch.
+
 ### Fixed
 
 - `wl::RoundtripWithTimeout()` waits no longer than its timeout in total. Each
