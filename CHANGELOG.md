@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-31
+
+One fix. The API is unchanged.
+
 ### Fixed
 
 - text-input-v3: `ShowPanel()` and `HidePanel()` send the requests that version
