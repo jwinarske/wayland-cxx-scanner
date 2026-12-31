@@ -4,7 +4,7 @@
 project(
     'wayland-cxx-scanner',
     'cpp',
-    version: '1.1.0',
+    version: '1.1.1',
     license: 'MIT',
     meson_version: '>= 1.1',
     default_options: [
