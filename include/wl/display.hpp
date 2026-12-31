@@ -9,6 +9,7 @@ extern "C" {
 }
 
 #include <cerrno>
+#include <chrono>
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
@@ -67,14 +68,16 @@ class DisplayHandle {
 /// Timeout-aware replacement for wl_display_roundtrip().
 ///
 /// Creates a wl_display_sync marker, then polls the socket until the marker
-/// fires or @p timeout_ms milliseconds elapse.  Never blocks longer than
-/// @p timeout_ms; safe to use during start-up before the main event loop.
+/// fires or @p timeout_ms milliseconds elapse.  Use before the event
+/// loop starts, with a single reader. Dispatch callbacks cannot be preempted.
 ///
 /// @param display     A connected wl_display.  Must not be null.
 /// @param timeout_ms  Maximum wait in milliseconds (default: 5000 ms).
 /// @returns true if the roundtrip completed; false on timeout or I/O error.
 [[nodiscard]] inline bool RoundtripWithTimeout(wl_display* display,
                                                int timeout_ms = 5000) noexcept {
+  using Clock = std::chrono::steady_clock;
+  const auto deadline = Clock::now() + std::chrono::milliseconds(timeout_ms);
   bool sync_done = false;
 
   wl_callback* const sync_cb = wl_display_sync(display);
@@ -87,39 +90,46 @@ class DisplayHandle {
       [](void* data, wl_callback* /*cb*/, uint32_t /*serial*/) noexcept {
         *static_cast<bool*>(data) = true;
       }};
-  wl_callback_add_listener(sync_cb, &kSyncListener, &sync_done);
+  if (wl_callback_add_listener(sync_cb, &kSyncListener, &sync_done) < 0)
+    return false;
 
-  const int fd = wl_display_get_fd(display);
-  bool ok = true;
-
-  while (!sync_done && ok) {
-    if (wl_display_flush(display) < 0) {
-      if (errno != EAGAIN) {
-        ok = false;
-        break;
-      }
-      pollfd out{fd, POLLOUT, 0};
-      if (poll(&out, 1, timeout_ms) <= 0) {
-        ok = false;
-        break;
-      }
+  while (Clock::now() < deadline) {
+    if (sync_done)
+      return true;
+    if (wl_display_prepare_read(display) != 0) {
+      if (wl_display_dispatch_pending(display) < 0)
+        return false;
       continue;
     }
-    pollfd in{fd, POLLIN, 0};
-    const int n = poll(&in, 1, timeout_ms);
+
+    bool prepared = true;
+    const auto cancel = ScopeExit{[&] {
+      if (prepared)
+        wl_display_cancel_read(display);
+    }};
+    pollfd fd{wl_display_get_fd(display), POLLIN, 0};
+    if (wl_display_flush(display) < 0) {
+      if (errno != EAGAIN)
+        return false;
+      fd.events |= POLLOUT;
+    }
+
+    const auto left =
+        std::chrono::ceil<std::chrono::milliseconds>(deadline - Clock::now());
+    if (left.count() <= 0)
+      return false;
+    const int n = poll(&fd, 1, static_cast<int>(left.count()));
     if (n < 0 && errno == EINTR)
       continue;
-    if (n <= 0) {
-      ok = false;
-      break;
-    }
-    if (wl_display_dispatch(display) < 0) {
-      ok = false;
-      break;
+    if (n <= 0 || (fd.revents & (POLLERR | POLLHUP | POLLNVAL)))
+      return false;
+    if (fd.revents & POLLIN) {
+      prepared = false;
+      if (wl_display_read_events(display) < 0)
+        return false;
     }
   }
-
-  return ok && sync_done;
+  return false;
 }
 
 /// Log a Wayland display error to stderr with application-specific context.
