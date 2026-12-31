@@ -121,8 +121,8 @@ class ITextInputReceiver {
                                   int32_t height) = 0;
   virtual void Reset() = 0;      // v1 reset / v3 state reset
   virtual void Commit() = 0;     // v1 commit_state(serial) / v3 commit
-  virtual void ShowPanel() = 0;  // v1 show_input_panel / v3 no-op
-  virtual void HidePanel() = 0;  // v1 hide_input_panel / v3 no-op
+  virtual void ShowPanel() = 0;  // show_input_panel; v3: since version 2
+  virtual void HidePanel() = 0;  // hide_input_panel; v3: since version 2
   virtual ~ITextInputReceiver() = default;
 };
 
