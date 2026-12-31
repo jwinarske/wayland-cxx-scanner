@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- text-input-v3: `ShowPanel()` and `HidePanel()` send the requests that version
+  2 of the protocol added. They did nothing, and KWin 6.7 keeps its on-screen
+  keyboard hidden without the first. With version 1 they still do nothing.
+
 ## [1.1.0] - 2026-12-30
 
 One new Meson option and one fix. The API is unchanged.

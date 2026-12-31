@@ -24,6 +24,8 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <type_traits>
+#include <utility>  // std::declval
 
 namespace wl::ime {
 
@@ -36,6 +38,17 @@ namespace wl::ime {
 inline std::string_view CoalescePreedit(const char* text) noexcept {
   return text ? std::string_view{text} : std::string_view{};
 }
+
+/// Whether the generated text_input has version 2's show_input_panel and
+/// hide_input_panel.  A header generated from an older wayland-protocols has
+/// neither.
+template <typename T, typename = void>
+struct HasInputPanel : std::false_type {};
+template <typename T>
+struct HasInputPanel<T,
+                     std::void_t<decltype(std::declval<T&>().ShowInputPanel()),
+                                 decltype(std::declval<T&>().HideInputPanel())>>
+    : std::true_type {};
 
 /// Concrete ITextInputReceiver backed by zwp_text_input_v3.
 class TextInputV3Backend : public ITextInputReceiver {
@@ -150,10 +163,31 @@ class TextInputV3Backend : public ITextInputReceiver {
       ++serial_;
     }
   }
-  void ShowPanel() override {}  // v3: compositor-managed (since-2 request)
-  void HidePanel() override {}
+  /// Since version 2 the on-screen keyboard has requests of its own: a
+  /// compositor may leave it hidden for a text input that is only enabled (KWin
+  /// 6.7 does).  A no-op where the compositor offers version 1.
+  void ShowPanel() override {
+    if (!ti_.IsNull() && ver_adv_ >= 2)
+      SendShowPanel(*ti_.Get());
+  }
+  void HidePanel() override {
+    if (!ti_.IsNull() && ver_adv_ >= 2)
+      SendHidePanel(*ti_.Get());
+  }
 
  private:
+  // Templates, for the discarded branch (see HasInputPanel).
+  template <typename T>
+  static void SendShowPanel([[maybe_unused]] T& ti) noexcept {
+    if constexpr (HasInputPanel<T>::value)
+      ti.ShowInputPanel();
+  }
+  template <typename T>
+  static void SendHidePanel([[maybe_unused]] T& ti) noexcept {
+    if constexpr (HasInputPanel<T>::value)
+      ti.HideInputPanel();
+  }
+
   struct Handler
       : public text_input_unstable_v3::client::CZwpTextInputV3<Handler> {
     TextInputV3Backend* backend_ = nullptr;
