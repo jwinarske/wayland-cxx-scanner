@@ -28,5 +28,6 @@ scanner_exe = executable(
     'wayland-cxx-scanner',
     'main.cpp',
     dependencies: [scanner_lib_dep],
+    cpp_args: ['-DWLSCANNER_VERSION="' + meson.project_version() + '"'],
     install: get_option('install_tool'),
 )

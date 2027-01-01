@@ -14,6 +14,11 @@
 #include <string_view>
 #include <vector>
 
+// The build defines it from the project's version.
+#ifndef WLSCANNER_VERSION
+#define WLSCANNER_VERSION "unknown"
+#endif
+
 namespace {
 
 void print_usage(const std::string_view argv0) {
@@ -40,6 +45,8 @@ void print_usage(const std::string_view argv0) {
       "                            wl_iface() in the header (self-contained "
       "for\n"
       "                            extension protocols).\n"
+      "  --version                 Print the version and exit.\n"
+      "  -h, --help                Print this help and exit.\n"
       "\n"
       "If <output.hpp> is omitted, the output is written to stdout.\n",
       argv0.data());
@@ -96,6 +103,9 @@ int main(int argc, char** argv) {
       emit_interface_tables = true;
     } else if (arg == "--help" || arg == "-h") {
       print_usage(args[0]);
+      return EXIT_SUCCESS;
+    } else if (arg == "--version") {
+      std::puts("wayland-cxx-scanner " WLSCANNER_VERSION);
       return EXIT_SUCCESS;
     } else if (!input_path) {
       input_path = args[i];

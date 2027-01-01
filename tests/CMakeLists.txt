@@ -57,6 +57,14 @@ function(wlcxx_add_test name timeout)
         ENVIRONMENT "SRCDIR=${PROJECT_SOURCE_DIR}")
 endfunction()
 
+# ── The command line ─────────────────────────────────────────────────────────
+if (TARGET wayland-cxx-scanner AND NOT CMAKE_CROSSCOMPILING)
+    add_test(NAME scanner_version COMMAND wayland-cxx-scanner --version)
+    set_tests_properties(scanner_version PROPERTIES
+        TIMEOUT 15
+        PASS_REGULAR_EXPRESSION "^wayland-cxx-scanner ${PROJECT_VERSION}[\r\n]*$")
+endif ()
+
 # ── Plain unit/integration suites (no generated headers) ─────────────────────
 foreach(spec
     "raii|unit/test_raii.cpp|15"

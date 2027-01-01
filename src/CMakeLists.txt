@@ -26,6 +26,8 @@ target_link_libraries(wayland-cxx-scanner-lib
 add_executable(wayland-cxx-scanner main.cpp)
 target_link_libraries(wayland-cxx-scanner
     PRIVATE wayland-cxx-scanner-lib wayland-cxx-scanner-warnings)
+target_compile_definitions(wayland-cxx-scanner
+    PRIVATE WLSCANNER_VERSION="${PROJECT_VERSION}")
 
 # Install gating. Under cross the exe only exists when BUILD_TOOL=ON;
 # INSTALL_TOOL drops the binary regardless. TOOL_ONLY ships a bare binary with

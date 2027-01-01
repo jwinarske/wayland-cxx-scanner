@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `wayland-cxx-scanner --version` prints the version. It was taken as the name
+  of the protocol file.
+
 ## [1.1.1] - 2026-12-31
 
 One fix. The API is unchanged.

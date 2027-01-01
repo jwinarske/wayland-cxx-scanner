@@ -128,6 +128,7 @@ wayland-cxx-scanner [--mode=<mode>] [--std=<std>] <protocol.xml> [<output.hpp>]
 | `--mode` | `client-header`, `server-header`, `c-header` | `client-header` | Kind of header to generate |
 | `--std`  | `c++17`, `c++20`, `c++23`                    | `c++17`         | Target C++ standard        |
 | `--emit-interface-tables` | (flag)                          | off             | Also emit inline `wl_interface` tables and define `wl_iface()` in the generated client/server header |
+| `--version` | (flag)                                    |                 | Print the version and exit |
 
 If `<output.hpp>` is omitted the generated code is written to `stdout`.
 
