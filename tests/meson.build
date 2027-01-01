@@ -21,6 +21,8 @@ _deps = [
     wayland_server_dep,
 ]
 
+test('scanner_version', scanner_exe, args: ['--version'], timeout: 15)
+
 foreach suite : [
     ['raii',              'unit/test_raii.cpp',                          15],
     ['ir',                'unit/test_ir.cpp',                            15],
