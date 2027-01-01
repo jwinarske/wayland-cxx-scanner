@@ -22,6 +22,7 @@
 #include <cstdint>
 #include <cstdlib>  // free
 #include <cstring>  // strlen, memcpy
+#include <string>
 #include <vector>
 
 namespace {
@@ -110,6 +111,16 @@ struct FakeTouchApp {
     last_frame.assign(pts.begin(), pts.end());
   }
   void OnTouchCancel() { ++cancels; }
+};
+
+// App that also asks when each touch event was.
+struct FakeTimedTouchApp : FakeTouchApp {
+  std::vector<std::string> order;
+
+  void OnTouchTime(std::uint32_t ms) { order.push_back(std::to_string(ms)); }
+  void OnTouchDown(const wl::TouchPoint&) { order.emplace_back("down"); }
+  void OnTouchMotion(const wl::TouchPoint&) { order.emplace_back("motion"); }
+  void OnTouchUp(std::int32_t) { order.emplace_back("up"); }
 };
 
 // Minimal App: implements only the required OnKey(const wl::KeyEvent&) sink.
@@ -776,6 +787,22 @@ TEST(TouchHandler, NullAppTracksWithoutCrash) {
   t.OnFrame();
   t.OnCancel();
   EXPECT_TRUE(t.active().empty());
+}
+
+// The time comes before the event it is of.  A contact that is not tracked has
+// neither.
+TEST(TouchHandler, TimeComesBeforeTheEvent) {
+  wl::TouchHandler<FakeTimedTouchApp> t;
+  FakeTimedTouchApp app;
+  t.app_ = &app;
+  t.OnDown(1, 100, nullptr, 0, 0, 0);
+  t.OnMotion(111, 0, wl_fixed_from_int(5), 0);
+  t.OnMotion(112, 7, 0, 0);
+  t.OnFrame();
+  t.OnUp(2, 122, 0);
+  const std::vector<std::string> want = {"100",    "down", "111",
+                                         "motion", "122",  "up"};
+  EXPECT_EQ(app.order, want);
 }
 
 TEST(TouchHandler, WantsTouchDetectsHooks) {
