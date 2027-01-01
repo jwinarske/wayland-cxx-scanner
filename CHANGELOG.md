@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `wayland-cxx-scanner --version` prints the version. It was taken as the name
   of the protocol file.
+- `wl::TouchHandler` calls an optional `OnTouchTime(uint32_t ms)` before each
+  down, motion and up, with the compositor's time for it. It was dropped. An App
+  without the hook sees no change.
 
 ## [1.1.1] - 2026-12-31
 

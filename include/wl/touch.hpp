@@ -22,6 +22,8 @@
 //   void OnTouchUp(int32_t id);
 //   void OnTouchFrame(wl::span<const wl::TouchPoint> points);  // active set
 //   void OnTouchCancel();
+//   void OnTouchTime(uint32_t ms);  // before each down, motion and up: its
+//   time
 //
 // SeatManager only binds the touch device when the App defines at least one
 // hook, so consumers without touch are entirely unaffected.
@@ -66,24 +68,28 @@ class TouchHandler : public wayland::client::CWlTouch<TouchHandler<App>> {
   App* app_ = nullptr;
 
   void OnDown(std::uint32_t /*serial*/,
-              std::uint32_t /*time*/,
+              std::uint32_t time,
               wl_proxy* /*surface*/,
               std::int32_t id,
               wl_fixed_t x,
               wl_fixed_t y) override {
     TouchPoint* p = Add(id, wl_fixed_to_double(x), wl_fixed_to_double(y));
-    if (p != nullptr && app_ != nullptr)
+    if (p != nullptr && app_ != nullptr) {
+      CallTime(time);
       CallDown(*p);
+    }
   }
 
   void OnUp(std::uint32_t /*serial*/,
-            std::uint32_t /*time*/,
+            std::uint32_t time,
             std::int32_t id) override {
-    if (Remove(id) && app_ != nullptr)
+    if (Remove(id) && app_ != nullptr) {
+      CallTime(time);
       CallUp(id);
+    }
   }
 
-  void OnMotion(std::uint32_t /*time*/,
+  void OnMotion(std::uint32_t time,
                 std::int32_t id,
                 wl_fixed_t x,
                 wl_fixed_t y) override {
@@ -92,8 +98,10 @@ class TouchHandler : public wayland::client::CWlTouch<TouchHandler<App>> {
       return;
     p->x = wl_fixed_to_double(x);
     p->y = wl_fixed_to_double(y);
-    if (app_ != nullptr)
+    if (app_ != nullptr) {
+      CallTime(time);
       CallMotion(*p);
+    }
   }
 
   // A frame batches all down/up/motion since the previous frame; deliver the
@@ -153,6 +161,13 @@ class TouchHandler : public wayland::client::CWlTouch<TouchHandler<App>> {
 
   // ── Optional App hooks (detected via SFINAE)
   // ────────────────────────────────
+  template <typename A = App>
+  auto CallTime(std::uint32_t ms)
+      -> decltype(std::declval<A&>().OnTouchTime(ms), void()) {
+    app_->OnTouchTime(ms);
+  }
+  void CallTime(...) noexcept {}
+
   template <typename A = App>
   auto CallDown(const TouchPoint& p)
       -> decltype(std::declval<A&>().OnTouchDown(p), void()) {
